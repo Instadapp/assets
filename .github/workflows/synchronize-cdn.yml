@@ -76,9 +76,9 @@ jobs:
 
           # Purge each entry in /tmp/diff from cloudflare's cache
           echo "Purging Cloudflare cache"
-          cat /tmp/diff | grep --quiet --invert-match '^=' || true | while read line;
+          (grep --invert-match '^=' /tmp/diff || true) | while read -r line;
           do
-            entry=$(echo $line | awk '{print $2}');
+            entry="${line:2}"
             url="https://cdn.instadapp.io/icons/${entry}"
             echo "Clearing $url from cache"
             curl -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_KEY }}" -H "Content-Type: application/json" --data "{\"files\": [\"$url\"]}"
